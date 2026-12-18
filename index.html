@@ -1,0 +1,3441 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pizzaria Seven Point — Proposta de Rede Estruturada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM — OBSIDIAN & EMBER NETWORK (HARMONIZED PALETTE)
+       ===================================================================== */
+    :root {
+      /* Dark Theme (Default) */
+      --bg-base: #0d0c0b;
+      --bg-elevated: #161412;
+      --bg-card: rgba(26, 23, 20, 0.86);
+      --bg-card-hover: rgba(36, 32, 28, 0.94);
+      --bg-glass: rgba(20, 18, 16, 0.78);
+      --bg-subtle: rgba(255, 245, 235, 0.04);
+
+      --border-subtle: rgba(255, 244, 234, 0.09);
+      --border-strong: rgba(255, 244, 234, 0.16);
+
+      --text-primary: #faf6f1;
+      --text-secondary: #c2b8ae;
+      --text-muted: #8c8278;
+
+      /* Harmonized Brand & Semantic Accents */
+      --crimson: #e5484d;
+      --crimson-soft: rgba(229, 72, 77, 0.14);
+      --crimson-border: rgba(229, 72, 77, 0.36);
+
+      --amber: #f5a623;
+      --amber-soft: rgba(245, 166, 35, 0.14);
+      --amber-border: rgba(245, 166, 35, 0.36);
+
+      --emerald: #2dd4bf;
+      --emerald-soft: rgba(45, 212, 191, 0.13);
+      --emerald-border: rgba(45, 212, 191, 0.35);
+
+      --sky: #60a5fa;
+      --sky-soft: rgba(96, 165, 250, 0.14);
+      --sky-border: rgba(96, 165, 250, 0.35);
+
+      --shadow-card: 0 18px 45px rgba(0, 0, 0, 0.42);
+      --shadow-dock: 0 12px 32px rgba(0, 0, 0, 0.55);
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', monospace;
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #f8f4ee;
+      --bg-elevated: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-card-hover: #ffffff;
+      --bg-glass: rgba(255, 252, 248, 0.88);
+      --bg-subtle: rgba(28, 22, 16, 0.035);
+
+      --border-subtle: rgba(28, 22, 16, 0.09);
+      --border-strong: rgba(28, 22, 16, 0.17);
+
+      --text-primary: #1a1613;
+      --text-secondary: #4e4740;
+      --text-muted: #7b7269;
+
+      --crimson: #d6363c;
+      --crimson-soft: rgba(214, 54, 60, 0.1);
+      --crimson-border: rgba(214, 54, 60, 0.3);
+
+      --amber: #d4820a;
+      --amber-soft: rgba(212, 130, 10, 0.11);
+      --amber-border: rgba(212, 130, 10, 0.32);
+
+      --emerald: #0f9b8e;
+      --emerald-soft: rgba(15, 155, 142, 0.1);
+      --emerald-border: rgba(15, 155, 142, 0.3);
+
+      --sky: #2563eb;
+      --sky-soft: rgba(37, 99, 235, 0.1);
+      --sky-border: rgba(37, 99, 235, 0.28);
+
+      --shadow-card: 0 14px 36px rgba(32, 24, 16, 0.08);
+      --shadow-dock: 0 12px 30px rgba(32, 24, 16, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.45s var(--ease-out-expo), color 0.35s ease;
+    }
+
+    /* Ambient Background Canvas & Glows */
+    #networkCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.72;
+      transition: opacity 0.4s ease;
+    }
+
+    html[data-theme="light"] #networkCanvas {
+      opacity: 0.35;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.42;
+      transition: transform 1.2s var(--ease-out-expo), opacity 0.5s ease;
+    }
+
+    .glow-1 {
+      width: 520px;
+      height: 520px;
+      top: -160px;
+      right: -110px;
+      background: radial-gradient(circle, rgba(229, 72, 77, 0.34), transparent 70%);
+      animation: floatGlow1 16s ease-in-out infinite alternate;
+    }
+
+    .glow-2 {
+      width: 480px;
+      height: 480px;
+      bottom: -180px;
+      left: -120px;
+      background: radial-gradient(circle, rgba(245, 166, 35, 0.25), transparent 70%);
+      animation: floatGlow2 19s ease-in-out infinite alternate;
+    }
+
+    .glow-3 {
+      width: 380px;
+      height: 380px;
+      top: 42%;
+      left: 52%;
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.12), transparent 70%);
+      animation: floatGlow1 22s ease-in-out infinite alternate-reverse;
+    }
+
+    html[data-theme="light"] .ambient-glow {
+      opacity: 0.22;
+    }
+
+    @keyframes floatGlow1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-45px, 35px) scale(1.12); }
+    }
+
+    @keyframes floatGlow2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(55px, -40px) scale(1.1); }
+    }
+
+    /* Top Progress Bar & Header Meta */
+    .top-chrome {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .progress-rail {
+      width: 100%;
+      height: 3px;
+      background: var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 14.28%;
+      background: linear-gradient(90deg, var(--crimson), var(--amber), var(--emerald));
+      transition: width 0.6s var(--ease-out-expo);
+      box-shadow: 0 0 14px rgba(229, 72, 77, 0.6);
+    }
+
+    .top-bar-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 28px 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .brand-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      font-weight: 600;
+      color: var(--text-secondary);
+      pointer-events: auto;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson);
+      animation: pulseDot 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .slide-counter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      pointer-events: auto;
+    }
+
+    .autoplay-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      color: var(--emerald);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .autoplay-pill.active {
+      display: inline-flex;
+    }
+
+    .autoplay-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulseDot 1.3s ease-in-out infinite;
+    }
+
+    /* =====================================================================
+       DECK & SLIDE STAGE
+       ===================================================================== */
+    .deck {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 58px 32px 86px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(44px, 0, 0) scale(0.985);
+      transition:
+        opacity 0.55s var(--ease-out-expo),
+        transform 0.65s var(--ease-out-expo),
+        visibility 0s linear 0.6s;
+    }
+
+    .slide.prev-out {
+      transform: translate3d(-44px, 0, 0) scale(0.985);
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        opacity 0.55s var(--ease-out-expo),
+        transform 0.65s var(--ease-out-expo),
+        visibility 0s linear 0s;
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1180px;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(16px, 2.2vh, 26px);
+    }
+
+    /* Staggered Entrance Choreography */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition:
+        opacity 0.6s var(--ease-out-expo),
+        transform 0.65s var(--ease-out-expo);
+      transition-delay: calc(var(--d, 0) * 85ms);
+    }
+
+    .slide.active .reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Typography Blocks */
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 26px;
+      height: 2.5px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--crimson), var(--amber));
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.6vw, 46px);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .slide-subtitle {
+      font-size: clamp(14px, 1.35vw, 17px);
+      color: var(--text-secondary);
+      max-width: 720px;
+      line-height: 1.5;
+    }
+
+    /* Shared Elevated Card */
+    .card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: clamp(18px, 2vw, 24px);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      transition:
+        transform 0.35s var(--ease-out-expo),
+        border-color 0.35s ease,
+        background-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    /* Unified Footer Insight Strip */
+    .insight-strip {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 20px;
+      padding: 16px 22px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(14px);
+      align-items: center;
+    }
+
+    .insight-strip.single {
+      grid-template-columns: 1fr;
+    }
+
+    .insight-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .insight-col + .insight-col {
+      padding-left: 20px;
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    .insight-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .insight-label.crimson { color: var(--crimson); }
+    .insight-label.amber { color: var(--amber); }
+    .insight-label.emerald { color: var(--emerald); }
+
+    .insight-text {
+      font-size: clamp(13px, 1.15vw, 14.5px);
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* =====================================================================
+       SLIDE 1 — HERO / CAPA
+       ===================================================================== */
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 6.2vw, 76px);
+      font-weight: 700;
+      line-height: 1.0;
+      letter-spacing: -0.035em;
+      margin: 10px 0 14px;
+      background: linear-gradient(135deg, var(--text-primary) 35%, var(--amber) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(16px, 1.65vw, 22px);
+      color: var(--text-secondary);
+      line-height: 1.45;
+      max-width: 600px;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .pill.crimson { background: var(--crimson-soft); border-color: var(--crimson-border); color: var(--crimson); }
+    .pill.amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .pill.emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
+    .pill.sky { background: var(--sky-soft); border-color: var(--sky-border); color: var(--sky); }
+
+    /* Hero Graphic Emblem */
+    .hero-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radar-card {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 1;
+      border-radius: 28px;
+      background: radial-gradient(circle at 50% 45%, rgba(229, 72, 77, 0.14), var(--bg-card) 68%);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .radar-svg {
+      width: 92%;
+      height: 92%;
+    }
+
+    .orbit-spin {
+      transform-origin: 150px 150px;
+      animation: spinSlow 24s linear infinite;
+    }
+
+    .orbit-spin-rev {
+      transform-origin: 150px 150px;
+      animation: spinSlow 34s linear infinite reverse;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.6fr;
+      gap: 18px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .meta-box h4 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+
+    .meta-box p {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .team-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .team-chip {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    /* =====================================================================
+       SLIDE 2 — DIAGNÓSTICO (EQUAL HEIGHT 4-CARD GRID)
+       ===================================================================== */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .asset-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 210px;
+    }
+
+    .asset-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border-subtle);
+      transition: transform 0.35s var(--ease-spring);
+    }
+
+    .card:hover .icon-badge {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    .icon-badge.crimson { background: var(--crimson-soft); border-color: var(--crimson-border); color: var(--crimson); }
+    .icon-badge.amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .icon-badge.emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
+    .icon-badge.sky { background: var(--sky-soft); border-color: var(--sky-border); color: var(--sky); }
+    .icon-badge.neutral { background: var(--bg-subtle); color: var(--text-muted); }
+
+    .status-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .status-tag.ok { background: var(--emerald-soft); color: var(--emerald); }
+    .status-tag.warn { background: var(--amber-soft); color: var(--amber); }
+    .status-tag.danger { background: var(--crimson-soft); color: var(--crimson); }
+    .status-tag.muted { background: var(--bg-subtle); color: var(--text-muted); }
+
+    .asset-body h3 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .asset-body p {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .asset-foot {
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =====================================================================
+       SLIDE 3 — PONTOS DE ATENÇÃO E RISCOS
+       ===================================================================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .metric-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .metric-card.risk-card {
+      border-color: var(--crimson-border);
+      background: linear-gradient(155deg, rgba(229, 72, 77, 0.12), var(--bg-card) 60%);
+    }
+
+    .big-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 4px 0 8px;
+    }
+
+    .big-stat-number {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 5vw, 62px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+
+    .big-stat-unit {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--amber);
+    }
+
+    .risk-headline {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 2.5vw, 32px);
+      font-weight: 700;
+      color: var(--crimson);
+      line-height: 1.15;
+      margin: 4px 0 8px;
+    }
+
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .clean-list li strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .bullet-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .bullet-dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .bullet-dot.crimson { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
+    .bullet-dot.emerald { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+    /* Visual Flat-Network Warning Diagram */
+    .collision-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(229, 72, 77, 0.08);
+      border: 1px dashed var(--crimson-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .collision-node {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .collision-alert {
+      color: var(--crimson);
+      font-weight: 700;
+      animation: pulseText 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* =====================================================================
+       SLIDE 4 — TOPOLOGIA INTERATIVA ANIMADA & SIMULADOR DE TRÁFEGO
+       ===================================================================== */
+    .topology-stage {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px 12px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .topo-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topo-filter-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .topo-filter-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.25s var(--ease-out-expo);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topo-filter-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .topo-filter-btn .f-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .topo-filter-btn.active[data-vlan="all"] { background: rgba(250,246,241,0.12); border-color: var(--border-strong); color: var(--text-primary); }
+    .topo-filter-btn.active[data-vlan="10"] { background: var(--crimson-soft); border-color: var(--crimson); color: var(--crimson); box-shadow: 0 0 14px rgba(229,72,77,0.28); }
+    .topo-filter-btn.active[data-vlan="20"] { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); box-shadow: 0 0 14px rgba(245,166,35,0.25); }
+    .topo-filter-btn.active[data-vlan="30"] { background: var(--sky-soft); border-color: var(--sky); color: var(--sky); box-shadow: 0 0 14px rgba(96,165,250,0.25); }
+    .topo-filter-btn.active[data-vlan="40"] { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); box-shadow: 0 0 14px rgba(45,212,191,0.25); }
+
+    .topo-live-status {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .topo-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 9px var(--emerald);
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    .topology-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 192px;
+    }
+
+    .topo-line {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      transition: opacity 0.35s ease;
+    }
+
+    .topo-line-flow {
+      fill: none;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-dasharray: 8 18;
+      animation: dashFlow 1.6s linear infinite;
+      transition: opacity 0.35s ease, stroke 0.35s ease;
+    }
+
+    .topo-dimmed {
+      opacity: 0.16 !important;
+    }
+
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 52; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes sonarPing {
+      0% { r: 34; opacity: 0.65; stroke-width: 2; }
+      100% { r: 50; opacity: 0; stroke-width: 0.6; }
+    }
+
+    .sonar-ring {
+      fill: none;
+      animation: sonarPing 2.6s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+    }
+
+    @keyframes wifiWave {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+
+    .wifi-arc-1 { animation: wifiWave 1.6s ease-in-out infinite; }
+    .wifi-arc-2 { animation: wifiWave 1.6s ease-in-out 0.35s infinite; }
+
+    @keyframes ledBlink {
+      0%, 45%, 100% { opacity: 1; }
+      55%, 75% { opacity: 0.25; }
+    }
+
+    .sw-led-1 { animation: ledBlink 1.1s infinite; }
+    .sw-led-2 { animation: ledBlink 1.5s 0.3s infinite; }
+    .sw-led-3 { animation: ledBlink 0.9s 0.6s infinite; }
+    .sw-led-4 { animation: ledBlink 1.3s 0.2s infinite; }
+
+    .packet-orb {
+      filter: url(#glowNode);
+      transition: opacity 0.3s ease;
+    }
+
+    .svg-node {
+      cursor: pointer;
+      transition: opacity 0.35s ease, filter 0.3s ease;
+    }
+
+    .svg-node.highlighted {
+      filter: url(#glowNode);
+    }
+
+    .topo-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .topo-step {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+
+    .topo-step.highlighted {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px var(--amber-border), var(--shadow-card);
+      transform: translateY(-4px);
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .topo-step h3 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .topo-step p {
+      font-size: 12.8px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .topo-benefit {
+      font-size: 11.8px;
+      font-weight: 600;
+      color: var(--amber);
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    /* =====================================================================
+       SLIDE 5 — TABELA DE VLANs E SEGURANÇA
+       ===================================================================== */
+    .vlan-table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+    }
+
+    .vlan-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .vlan-table thead th {
+      padding: 14px 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .vlan-table tbody tr {
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .vlan-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .vlan-table tbody tr:hover {
+      background: var(--bg-subtle);
+    }
+
+    .vlan-table td {
+      padding: 15px 18px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+
+    .vlan-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .vlan-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      letter-spacing: 0.04em;
+    }
+
+    .vlan-badge.v10 { background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border); }
+    .vlan-badge.v20 { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .vlan-badge.v30 { background: var(--sky-soft); color: var(--sky); border: 1px solid var(--sky-border); }
+    .vlan-badge.v40 { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+
+    .subnet-code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       SLIDE 6 — ORÇAMENTO INTERATIVO (DONUT + SIMULADOR) E CHECKLIST VIVO
+       ===================================================================== */
+    .budget-grid {
+      display: grid;
+      grid-template-columns: 1.26fr 0.74fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .budget-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .budget-reset-btn {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--amber);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .budget-reset-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .budget-body-split {
+      display: grid;
+      grid-template-columns: 1fr 148px;
+      gap: 18px;
+      align-items: center;
+      margin: 6px 0 14px;
+    }
+
+    .budget-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .budget-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: all 0.25s var(--ease-out-expo);
+      user-select: none;
+    }
+
+    .budget-item:hover, .budget-item.focused {
+      border-color: var(--border-strong);
+      transform: translateX(4px);
+      background: rgba(255, 245, 235, 0.065);
+    }
+
+    .budget-item.excluded {
+      opacity: 0.4;
+      filter: grayscale(0.75);
+    }
+
+    .budget-item.excluded .budget-name {
+      text-decoration: line-through;
+    }
+
+    .budget-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.8px;
+    }
+
+    .budget-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .budget-toggle-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      transition: transform 0.25s var(--ease-spring);
+    }
+
+    .budget-item:hover .budget-toggle-dot {
+      transform: scale(1.3);
+    }
+
+    .budget-name {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .budget-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .budget-pct {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-left: 6px;
+      font-weight: 600;
+    }
+
+    .budget-bar-track {
+      position: relative;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 245, 235, 0.07);
+      overflow: hidden;
+    }
+
+    .budget-bar-fill {
+      position: relative;
+      height: 100%;
+      border-radius: 99px;
+      width: 0;
+      transition: width 0.85s var(--ease-out-expo);
+      overflow: hidden;
+    }
+
+    .budget-bar-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: translateX(-100%);
+      animation: barShimmer 3.2s ease-in-out infinite;
+    }
+
+    @keyframes barShimmer {
+      0%, 45% { transform: translateX(-120%); }
+      100% { transform: translateX(160%); }
+    }
+
+    .slide.active .budget-bar-fill {
+      width: var(--pct);
+    }
+
+    /* Animated SVG Donut Chart */
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .donut-svg {
+      width: 140px;
+      height: 140px;
+      overflow: visible;
+    }
+
+    .donut-track {
+      fill: none;
+      stroke: var(--bg-subtle);
+      stroke-width: 14;
+    }
+
+    .donut-seg {
+      fill: none;
+      stroke-width: 14;
+      stroke-linecap: butt;
+      transform: rotate(-90deg);
+      transform-origin: 70px 70px;
+      transition: stroke-dasharray 0.75s var(--ease-out-expo), stroke-dashoffset 0.75s var(--ease-out-expo), stroke-width 0.25s ease, opacity 0.3s ease;
+      cursor: pointer;
+    }
+
+    .donut-seg.active-slice {
+      stroke-width: 18;
+      filter: drop-shadow(0 0 8px rgba(245, 166, 35, 0.45));
+    }
+
+    .donut-center-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      fill: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .donut-center-val {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      fill: var(--text-primary);
+    }
+
+    .budget-detail-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-subtle);
+      margin-bottom: 12px;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.25s ease;
+    }
+
+    .budget-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-strong);
+    }
+
+    .budget-total-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .budget-total-value {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 2.8vw, 35px);
+      font-weight: 700;
+      color: var(--crimson);
+      letter-spacing: -0.02em;
+      transition: transform 0.25s var(--ease-spring);
+    }
+
+    .budget-total-value.pop {
+      transform: scale(1.07);
+    }
+
+    /* Interactive Checklist + Live Progress */
+    .checklist-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .checklist-card.all-done {
+      border-color: var(--emerald);
+      box-shadow: 0 0 28px rgba(45, 212, 191, 0.2), var(--shadow-card);
+    }
+
+    .checklist-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .checklist-progress-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.3s ease;
+    }
+
+    .checklist-card.all-done .checklist-progress-pill {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .checklist-prog-track {
+      height: 5px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .checklist-prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--crimson), var(--amber), var(--emerald));
+      transition: width 0.55s var(--ease-out-expo);
+    }
+
+    .checklist-items {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .deadline-badge {
+      transition: all 0.4s var(--ease-out-expo);
+    }
+
+    .checklist-card.all-done .deadline-badge {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+      user-select: none;
+    }
+
+    .check-row:hover {
+      border-color: var(--border-strong);
+      transform: translateX(3px);
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.25s var(--ease-spring);
+      color: transparent;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .check-row.checked .check-box {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #091311;
+      transform: scale(1.06);
+    }
+
+    .check-row.checked .check-title {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    .check-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .check-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .check-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .deadline-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       SLIDE 7 — CONCLUSÃO E IMPACTO
+       ===================================================================== */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .compare-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .compare-arrow-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--crimson), var(--amber));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 26px rgba(229, 72, 77, 0.42);
+      animation: arrowPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes arrowPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .card-before {
+      border-color: var(--crimson-border);
+      background: linear-gradient(160deg, rgba(229, 72, 77, 0.1), var(--bg-card) 62%);
+    }
+
+    .card-after {
+      border-color: var(--emerald-border);
+      background: linear-gradient(160deg, rgba(45, 212, 191, 0.1), var(--bg-card) 62%);
+    }
+
+    .impact-banner {
+      position: relative;
+      overflow: hidden;
+      padding: 20px 28px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(110deg, #d6363c 0%, #e5484d 55%, #e58326 100%);
+      color: #ffffff;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: clamp(16px, 1.8vw, 22px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      box-shadow: 0 14px 36px rgba(229, 72, 77, 0.34);
+    }
+
+    .impact-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.24) 48%, transparent 72%);
+      transform: translateX(-120%);
+      animation: sheenSweep 4.8s ease-in-out infinite;
+    }
+
+    @keyframes sheenSweep {
+      0%, 60% { transform: translateX(-120%); }
+      100% { transform: translateX(130%); }
+    }
+
+    /* =====================================================================
+       CONTROL DOCK (AUTONOMOUS + MANUAL PRESENTATION CONTROLS)
+       ===================================================================== */
+    .control-dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-dock);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .dock-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .dock-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .dock-btn.active {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border-color: var(--crimson-border);
+    }
+
+    .dock-btn.autoplay-on {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border-subtle);
+      margin: 0 2px;
+    }
+
+    .dock-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 6px;
+    }
+
+    .dock-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      border: none;
+      background: var(--border-strong);
+      cursor: pointer;
+      transition: all 0.35s var(--ease-out-expo);
+      padding: 0;
+    }
+
+    .dock-dot:hover {
+      background: var(--text-secondary);
+    }
+
+    .dock-dot.active {
+      width: 26px;
+      background: linear-gradient(90deg, var(--crimson), var(--amber));
+    }
+
+    .autoplay-timer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--emerald);
+      z-index: 60;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .autoplay-timer-bar.visible {
+      opacity: 1;
+    }
+
+    /* Speed selector tiny dropdown inside dock */
+    .speed-select {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .speed-select option {
+      background: #1a1715;
+      color: #faf6f1;
+    }
+
+    /* =====================================================================
+       OVERVIEW MODAL & SPEAKER NOTES DRAWER
+       ===================================================================== */
+    .overlay-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(10, 9, 8, 0.84);
+      backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+    }
+
+    .overlay-modal.open {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.3s ease, visibility 0s linear 0s;
+    }
+
+    .overview-panel {
+      width: 100%;
+      max-width: 980px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: var(--shadow-dock);
+    }
+
+    .overview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .overview-header h3 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--text-primary);
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .overview-item {
+      text-align: left;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .overview-item:hover, .overview-item.current {
+      border-color: var(--amber);
+      transform: translateY(-3px);
+    }
+
+    .overview-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .overview-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Presenter Notes Drawer */
+    .notes-drawer {
+      position: fixed;
+      right: 22px;
+      bottom: 74px;
+      width: 360px;
+      max-width: calc(100vw - 44px);
+      z-index: 55;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-dock);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: all 0.3s var(--ease-out-expo);
+    }
+
+    .notes-drawer.open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+    }
+
+    .notes-body {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .notes-tip {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-subtle);
+      font-size: 12px;
+      color: var(--emerald);
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS (SCREEN ONLY — NEVER COLLAPSE PDF EXPORT)
+       ===================================================================== */
+    @media screen and (max-width: 1020px) {
+      .hero-layout { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .hero-meta-grid { grid-template-columns: 1fr; gap: 14px; }
+      .grid-4, .topo-cards { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .budget-grid, .compare-grid { grid-template-columns: 1fr; }
+      .compare-arrow { display: none; }
+      .insight-strip { grid-template-columns: 1fr; gap: 12px; }
+      .insight-col + .insight-col { padding-left: 0; border-left: none; padding-top: 10px; border-top: 1px solid var(--border-subtle); }
+      .slide { overflow-y: auto; align-items: flex-start; padding-top: 66px; padding-bottom: 92px; }
+    }
+
+    @media screen and (max-width: 640px) {
+      .grid-4, .topo-cards { grid-template-columns: 1fr; }
+      .dock-label { display: none; }
+      .top-bar-info { padding: 12px 16px 0; }
+      .slide { padding: 62px 16px 88px; }
+      .vlan-table { font-size: 12px; }
+      .vlan-table th, .vlan-table td { padding: 10px 10px; }
+    }
+
+    /* =====================================================================
+       PRINT / EXPORT PDF MODE (FULL-BLEED 16:9 VECTOR SLIDES)
+       ===================================================================== */
+    @media print {
+      @page {
+        size: 13.333in 7.5in;
+        margin: 0;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        overflow: visible !important;
+        width: 13.333in !important;
+        height: auto !important;
+        background: var(--bg-base) !important;
+        color: var(--text-primary) !important;
+      }
+      #networkCanvas, .ambient-glow, .top-chrome, .control-dock, .notes-drawer, .overlay-modal, .autoplay-timer-bar, .topo-toolbar, .budget-reset-btn, .budget-detail-note {
+        display: none !important;
+      }
+      .deck {
+        position: static !important;
+        width: 13.333in !important;
+        height: auto !important;
+        counter-reset: slide-idx;
+      }
+      .slide {
+        counter-increment: slide-idx;
+        position: relative !important;
+        width: 13.333in !important;
+        height: 7.5in !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        padding: 44px 56px !important;
+        overflow: hidden !important;
+        background:
+          radial-gradient(circle at 92% 8%, rgba(229, 72, 77, 0.16), transparent 42%),
+          radial-gradient(circle at 8% 92%, rgba(245, 166, 35, 0.13), transparent 44%),
+          var(--bg-base) !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .slide::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--crimson), var(--amber), var(--emerald));
+      }
+      .slide::after {
+        content: "Pizzaria Seven Point • Projeto Redes que Conectam   |   0" counter(slide-idx) " / 07";
+        position: absolute;
+        top: 18px;
+        right: 56px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--text-muted);
+        letter-spacing: 0.05em;
+      }
+      .slide:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .budget-bar-fill {
+        width: var(--pct) !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Live Subtle Network Constellation Background -->
+  <canvas id="networkCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow glow-2" aria-hidden="true"></div>
+  <div class="ambient-glow glow-3" aria-hidden="true"></div>
+
+  <!-- Top Progress & Brand Bar -->
+  <header class="top-chrome">
+    <div class="progress-rail">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="top-bar-info">
+      <div class="brand-chip">
+        <span class="brand-dot"></span>
+        <span>Pizzaria Seven Point • Projeto Redes que Conectam</span>
+      </div>
+      <div class="slide-counter-chip">
+        <span class="autoplay-pill" id="autoplayIndicator">Autônomo</span>
+        <span id="slideCounter">01 / 07</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Slide Deck -->
+  <main class="deck" id="deck">
+
+    <!-- ================================================================
+         SLIDE 1 — CAPA
+         ================================================================ -->
+    <section class="slide active" data-title="Capa — Pizzaria Seven Point" data-note="INTRODUÇÃO: Nosso projeto Redes que Conectam tem como objetivo melhorar a infraestrutura de rede da pizzaria Seven Point, proporcionando mais segurança, estabilidade e organização." data-tip="Dica: Ative o botão 'Autônomo' na barra inferior se quiser que os slides avancem sozinhos!">
+      <div class="slide-inner">
+        <div class="hero-layout">
+          <div>
+            <div class="eyebrow reveal" style="--d:0">PROJETO REDES QUE CONECTAM</div>
+            <h1 class="hero-title reveal" style="--d:1">Pizzaria<br/>Seven Point</h1>
+            <p class="hero-subtitle reveal" style="--d:2">
+              Proposta de <strong>Rede Estruturada</strong>, <strong>Segmentação por VLANs</strong> e <strong>Segurança Operacional</strong>.
+            </p>
+            <div class="hero-tags reveal" style="--d:3">
+              <span class="pill crimson">600 Mbps Vivo Fibra</span>
+              <span class="pill amber">4 VLANs Isoladas</span>
+              <span class="pill emerald">Proteção do Caixa</span>
+              <span class="pill sky">Cabeamento Cat6</span>
+            </div>
+          </div>
+
+          <div class="hero-visual reveal" style="--d:2">
+            <div class="radar-card" aria-hidden="true">
+              <svg class="radar-svg" viewBox="0 0 300 300">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#e5484d" stop-opacity="0.85" />
+                    <stop offset="50%" stop-color="#f5a623" stop-opacity="0.7" />
+                    <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.85" />
+                  </linearGradient>
+                </defs>
+                <!-- Concentric Network Rings -->
+                <circle cx="150" cy="150" r="120" fill="none" stroke="rgba(255,245,235,0.08)" stroke-width="1.2" />
+                <circle cx="150" cy="150" r="88" fill="none" stroke="url(#ringGrad)" stroke-width="1.4" stroke-dasharray="10 8" class="orbit-spin" />
+                <circle cx="150" cy="150" r="56" fill="none" stroke="rgba(245,166,35,0.28)" stroke-width="1.2" stroke-dasharray="5 7" class="orbit-spin-rev" />
+
+                <!-- 4 VLAN Orbiting Satellites -->
+                <g class="orbit-spin">
+                  <circle cx="150" cy="62" r="8" fill="#e5484d" />
+                  <circle cx="238" cy="150" r="7" fill="#f5a623" />
+                  <circle cx="150" cy="238" r="7" fill="#60a5fa" />
+                  <circle cx="62" cy="150" r="7" fill="#2dd4bf" />
+                </g>
+
+                <!-- Center Shield Core -->
+                <circle cx="150" cy="150" r="34" fill="rgba(229,72,77,0.16)" stroke="#e5484d" stroke-width="1.6" />
+                <path d="M150 131 L167 139 V152 C167 163 159.5 171 150 175 C140.5 171 133 163 133 152 V139 Z" fill="none" stroke="#faf6f1" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M144 152 L148.5 156.5 L157 147.5" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-meta-grid reveal" style="--d:4">
+          <div class="meta-box">
+            <h4>Objetivo &amp; Escopo</h4>
+            <p>Formalizar a reestruturação da rede, garantindo estabilidade, segurança e divisão de responsabilidades.</p>
+          </div>
+          <div class="meta-box">
+            <h4>Orientação</h4>
+            <p><strong>Prof. William Mendes</strong><br/>Faculdade Edufor</p>
+          </div>
+          <div class="meta-box">
+            <h4>Equipe</h4>
+            <div class="team-chips">
+              <span class="team-chip">João Victor</span>
+              <span class="team-chip">Daniel Passos</span>
+              <span class="team-chip">Erica Roberta</span>
+              <span class="team-chip">José Egberto</span>
+              <span class="team-chip">Lívia Soares</span>
+              <span class="team-chip">Nargylla Raissa</span>
+              <span class="team-chip">Raul Henry</span>
+              <span class="team-chip">Ruan César</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 2 — DIAGNÓSTICO DA ENTREVISTA
+         ================================================================ -->
+    <section class="slide" data-title="Levantamento do Cenário Atual" data-note="DIAGNÓSTICO (Parte 1): Para o desenvolvimento do projeto, fizemos o levantamento do cenário atual e vimos que a pizzaria tem 1 PC no caixa com roteador padrão, 6 a 7 celulares da equipe, câmeras Wi-Fi e rede aberta para clientes — e ainda não possui impressora de rede." data-tip="Alinhado com a entrevista: 1 PC/roteador, 6–7 celulares, CFTV + Wi-Fi aberto e sem impressora.">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div class="eyebrow reveal" style="--d:0">DIAGNÓSTICO DA ENTREVISTA</div>
+          <h2 class="slide-title reveal" style="--d:1">Levantamento do Cenário Atual</h2>
+        </div>
+
+        <div class="grid-4">
+          <article class="card asset-card reveal" style="--d:2">
+            <div>
+              <div class="asset-top">
+                <div class="icon-badge crimson">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                </div>
+                <span class="status-tag danger">Crítico</span>
+              </div>
+              <div class="asset-body" style="margin-top:16px">
+                <h3>Caixa e Roteador</h3>
+                <p>1 PC na recepção conectado a 1 roteador padrão único.</p>
+              </div>
+            </div>
+            <div class="asset-foot">Ativo financeiro principal (PDV)</div>
+          </article>
+
+          <article class="card asset-card reveal" style="--d:3">
+            <div>
+              <div class="asset-top">
+                <div class="icon-badge amber">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+                </div>
+                <span class="status-tag warn">6 a 7 ativos</span>
+              </div>
+              <div class="asset-body" style="margin-top:16px">
+                <h3>Dispositivos Móveis</h3>
+                <p>6 a 7 celulares utilizados pela equipe no atendimento diário.</p>
+              </div>
+            </div>
+            <div class="asset-foot">Operação interna &amp; pedidos</div>
+          </article>
+
+          <article class="card asset-card reveal" style="--d:4">
+            <div>
+              <div class="asset-top">
+                <div class="icon-badge sky">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+                </div>
+                <span class="status-tag danger">Exposto</span>
+              </div>
+              <div class="asset-body" style="margin-top:16px">
+                <h3>CFTV e Clientes</h3>
+                <p>Câmeras via Wi-Fi e acesso aberto compartilhado com visitantes.</p>
+              </div>
+            </div>
+            <div class="asset-foot">Sem isolamento de tráfego</div>
+          </article>
+
+          <article class="card asset-card reveal" style="--d:5">
+            <div>
+              <div class="asset-top">
+                <div class="icon-badge neutral">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </div>
+                <span class="status-tag muted">Ausente</span>
+              </div>
+              <div class="asset-body" style="margin-top:16px">
+                <h3>Impressora de Rede</h3>
+                <p>Não possui impressora conectada à rede no cenário atual.</p>
+              </div>
+            </div>
+            <div class="asset-foot">Previsão para expansão futura</div>
+          </article>
+        </div>
+
+        <div class="insight-strip reveal" style="--d:6">
+          <div class="insight-col">
+            <span class="insight-label crimson">● Objetivo</span>
+            <p class="insight-text">Mapear os ativos existentes para dimensionar corretamente a nova rede.</p>
+          </div>
+          <div class="insight-col">
+            <span class="insight-label amber">✦ Por que isso foi escolhido?</span>
+            <p class="insight-text">O levantamento prévio evita gastos desnecessários com equipamentos sobredimensionados e portas extras.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 3 — CENÁRIO SIMULADO E RISCOS
+         ================================================================ -->
+    <section class="slide" data-title="Pontos de Atenção da Rede" data-note="DIAGNÓSTICO (Parte 2): Mesmo com 600 Mbps da Vivo Fibra Óptica — banda suficiente para horários cheios — clientes, equipe, câmeras e o caixa compartilham a mesma rede única sem isolamento, gerando lentidão nos picos e risco de segurança com clientes na mesma rede do caixa." data-tip="Destaque: o link de 600 Mbps é bom; o gargalo é a rede única sem isolamento.">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div class="eyebrow reveal" style="--d:0">CENÁRIO SIMULADO E RISCOS</div>
+          <h2 class="slide-title reveal" style="--d:1">Pontos de Atenção da Rede</h2>
+        </div>
+
+        <div class="grid-2">
+          <article class="card metric-card reveal" style="--d:2">
+            <div>
+              <span class="insight-label amber">Parâmetros Adotados</span>
+              <div class="big-stat">
+                <span class="big-stat-number" data-count="600">600</span>
+                <span class="big-stat-unit">Mbps</span>
+              </div>
+              <ul class="clean-list">
+                <li>
+                  <span class="bullet-dot amber"></span>
+                  <span><strong>Provedor:</strong> Vivo Fibra Óptica</span>
+                </li>
+                <li>
+                  <span class="bullet-dot amber"></span>
+                  <span><strong>Câmeras:</strong> Conectadas via Wi-Fi</span>
+                </li>
+                <li>
+                  <span class="bullet-dot amber"></span>
+                  <span><strong>Justificativa:</strong> Banda suficiente para suportar horários de pico com folga</span>
+                </li>
+              </ul>
+            </div>
+            <div class="pill emerald" style="width:fit-content">✓ Link principal adequado — gargalo é interno</div>
+          </article>
+
+          <article class="card metric-card risk-card reveal" style="--d:3">
+            <div>
+              <span class="insight-label crimson">Problemas Identificados</span>
+              <h3 class="risk-headline">Rede Única sem Isolamento</h3>
+              <ul class="clean-list">
+                <li>
+                  <span class="bullet-dot crimson"></span>
+                  <span><strong>Lentidão:</strong> Oscilações severas nos horários de pico</span>
+                </li>
+                <li>
+                  <span class="bullet-dot crimson"></span>
+                  <span><strong>Segurança:</strong> Ausência de barreiras lógicas e firewall</span>
+                </li>
+                <li>
+                  <span class="bullet-dot crimson"></span>
+                  <span><strong>Risco:</strong> Clientes na mesma rede local do caixa (PDV)</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="collision-strip" aria-label="Diagrama de risco de rede única">
+              <span class="collision-node">Clientes</span>
+              <span class="collision-alert">⚡</span>
+              <span class="collision-node">Câmeras</span>
+              <span class="collision-alert">⚡</span>
+              <span class="collision-node" style="border-color: var(--crimson); color: var(--crimson)">PC Caixa</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="insight-strip reveal" style="--d:4">
+          <div class="insight-col">
+            <span class="insight-label crimson">● Objetivo</span>
+            <p class="insight-text">Expor as vulnerabilidades críticas de desempenho e segurança da rede atual.</p>
+          </div>
+          <div class="insight-col">
+            <span class="insight-label amber">✦ Por que isso importa?</span>
+            <p class="insight-text">Evita que instabilidades ou invasões paralisem o atendimento e as vendas nos horários de maior movimento.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 4 — ARQUITETURA FÍSICA (TOPOLOGIA ANIMADA)
+         ================================================================ -->
+    <section class="slide" data-title="Topologia Proposta" data-note="TOPOLOGIA: Pra resolver esses problemas, optamos pela topologia em estrela. A Vivo Fibra de 600 Mbps chega ao roteador VLAN (firewall e DHCP centralizado), conectado ao switch gerenciável de 8 portas. Dele saem o PC do caixa cabeado e o access point corporativo com múltiplos SSIDs, usando Cat6 blindado (F/UTP) contra interferências de motores, fornos e geladeiras. Se um equipamento falhar, não derruba os outros e facilita expandir no futuro (como adicionar uma impressora)." data-tip="Clique nos botões de VLAN no topo do diagrama para mostrar o caminho isolado de cada rede ao vivo!">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div class="eyebrow reveal" style="--d:0">ARQUITETURA FÍSICA</div>
+          <h2 class="slide-title reveal" style="--d:1">Topologia Proposta</h2>
+        </div>
+
+        <!-- Animated SVG Flow Diagram + VLAN Traffic Simulator -->
+        <div class="topology-stage reveal" style="--d:2">
+          <div class="topo-toolbar">
+            <div class="topo-filter-group" id="topoFilterGroup" role="group" aria-label="Simular tráfego por VLAN">
+              <button type="button" class="topo-filter-btn active" data-vlan="all">
+                <span class="f-dot" style="background: linear-gradient(135deg,#e5484d,#2dd4bf)"></span>Todos os Fluxos
+              </button>
+              <button type="button" class="topo-filter-btn" data-vlan="10">
+                <span class="f-dot" style="background:#e5484d"></span>VLAN 10 • Caixa
+              </button>
+              <button type="button" class="topo-filter-btn" data-vlan="20">
+                <span class="f-dot" style="background:#f5a623"></span>VLAN 20 • Equipe
+              </button>
+              <button type="button" class="topo-filter-btn" data-vlan="30">
+                <span class="f-dot" style="background:#60a5fa"></span>VLAN 30 • CFTV
+              </button>
+              <button type="button" class="topo-filter-btn" data-vlan="40">
+                <span class="f-dot" style="background:#2dd4bf"></span>VLAN 40 • Clientes
+              </button>
+            </div>
+            <div class="topo-live-status">
+              <span class="topo-live-dot" id="topoLiveDot"></span>
+              <span id="topoLiveText">4 VLANs segmentadas trafegando em tempo real</span>
+            </div>
+          </div>
+
+          <svg class="topology-svg" id="topologySvg" viewBox="0 0 1060 185" role="img" aria-label="Fluxo interativo da topologia proposta de rede">
+            <defs>
+              <filter id="glowNode" filterUnits="userSpaceOnUse" x="0" y="0" width="1060" height="185">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <!-- Full continuous motion paths for glowing packets -->
+              <path id="routeToAp" d="M 115 88 L 395 88 L 670 88 C 750 88, 765 44, 867 44" />
+              <path id="routeToCaixa" d="M 115 88 L 395 88 L 670 88 C 750 88, 765 132, 867 132" />
+            </defs>
+
+            <!-- Base Structural Links -->
+            <line id="baseLink1" x1="150" y1="88" x2="361" y2="88" class="topo-line" />
+            <line id="baseLink2" x1="429" y1="88" x2="636" y2="88" class="topo-line" />
+            <path id="baseBranchAp" d="M 704 88 C 760 88, 770 44, 867 44" class="topo-line" />
+            <path id="baseBranchCaixa" d="M 704 88 C 760 88, 770 132, 867 132" class="topo-line" />
+
+            <!-- Live Animated Dashed Data Streams -->
+            <line id="flowLink1" x1="150" y1="88" x2="361" y2="88" class="topo-line-flow" stroke="#e5484d" />
+            <line id="flowLink2" x1="429" y1="88" x2="636" y2="88" class="topo-line-flow" stroke="#f5a623" />
+            <path id="flowBranchAp" d="M 704 88 C 760 88, 770 44, 867 44" class="topo-line-flow" stroke="#2dd4bf" />
+            <path id="flowBranchCaixa" d="M 704 88 C 760 88, 770 132, 867 132" class="topo-line-flow" stroke="#e5484d" />
+
+            <!-- Flying Luminous Data Packets -->
+            <g id="packetsLayer">
+              <!-- VLAN 10 (Caixa) -->
+              <circle class="packet-orb" data-pvlan="10" r="5" fill="#e5484d">
+                <animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear">
+                  <mpath href="#routeToCaixa" />
+                </animateMotion>
+              </circle>
+              <circle class="packet-orb" data-pvlan="10" r="3.5" fill="#ff7b80">
+                <animateMotion dur="2.6s" begin="-1.3s" repeatCount="indefinite">
+                  <mpath href="#routeToCaixa" />
+                </animateMotion>
+              </circle>
+
+              <!-- VLAN 20 (Equipe -> AP) -->
+              <circle class="packet-orb" data-pvlan="20" r="4.8" fill="#f5a623">
+                <animateMotion dur="2.9s" repeatCount="indefinite">
+                  <mpath href="#routeToAp" />
+                </animateMotion>
+              </circle>
+
+              <!-- VLAN 30 (CFTV -> AP) -->
+              <circle class="packet-orb" data-pvlan="30" r="4.5" fill="#60a5fa">
+                <animateMotion dur="3.1s" begin="-1.0s" repeatCount="indefinite">
+                  <mpath href="#routeToAp" />
+                </animateMotion>
+              </circle>
+
+              <!-- VLAN 40 (Clientes -> AP) -->
+              <circle class="packet-orb" data-pvlan="40" r="4.8" fill="#2dd4bf">
+                <animateMotion dur="2.7s" begin="-1.9s" repeatCount="indefinite">
+                  <mpath href="#routeToAp" />
+                </animateMotion>
+              </circle>
+            </g>
+
+            <!-- Link Labels -->
+            <text x="255" y="73" text-anchor="middle" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">600 Mbps (Fibra)</text>
+            <text x="532" y="73" text-anchor="middle" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Trunk VLANs (Cat6)</text>
+            <text id="labelAp" x="790" y="31" text-anchor="middle" fill="#2dd4bf" font-family="JetBrains Mono, monospace" font-size="10.5">VLANs 20, 30, 40</text>
+            <text id="labelCaixa" x="790" y="155" text-anchor="middle" fill="#e5484d" font-family="JetBrains Mono, monospace" font-size="10.5">Cabo • VLAN 10</text>
+
+            <!-- Node 1: Vivo Fibra -->
+            <g class="svg-node" data-step="0" transform="translate(115, 88)">
+              <circle r="34" class="sonar-ring" stroke="#e5484d" />
+              <circle r="34" fill="rgba(229,72,77,0.14)" stroke="#e5484d" stroke-width="2" />
+              <circle r="13" fill="none" stroke="#e5484d" stroke-width="2" />
+              <ellipse rx="6" ry="13" fill="none" stroke="#e5484d" stroke-width="1.6" />
+              <line x1="-13" y1="0" x2="13" y2="0" stroke="#e5484d" stroke-width="1.6" />
+              <text y="54" text-anchor="middle" fill="currentColor" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="13">1. Vivo Fibra</text>
+            </g>
+
+            <!-- Node 2: Roteador VLAN -->
+            <g class="svg-node" data-step="1" transform="translate(395, 88)">
+              <circle r="34" class="sonar-ring" stroke="#f5a623" style="animation-delay:0.85s" />
+              <circle r="34" fill="rgba(245,166,35,0.14)" stroke="#f5a623" stroke-width="2" />
+              <path d="M0 -14 L12 -8 V2 C12 9 7 14 0 17 C-7 14 -12 9 -12 2 V-8 Z" fill="none" stroke="#f5a623" stroke-width="2" />
+              <text y="54" text-anchor="middle" fill="currentColor" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="13">2. Roteador VLAN</text>
+            </g>
+
+            <!-- Node 3: Switch 8P -->
+            <g class="svg-node" data-step="2" transform="translate(670, 88)">
+              <circle r="34" class="sonar-ring" stroke="#60a5fa" style="animation-delay:1.7s" />
+              <circle r="34" fill="rgba(96,165,250,0.14)" stroke="#60a5fa" stroke-width="2" />
+              <rect x="-15" y="-7" width="30" height="14" rx="3" fill="none" stroke="#60a5fa" stroke-width="2" />
+              <circle class="sw-led-1" cx="-8" cy="0" r="2.1" fill="#e5484d" />
+              <circle class="sw-led-2" cx="-2" cy="0" r="2.1" fill="#f5a623" />
+              <circle class="sw-led-3" cx="4" cy="0" r="2.1" fill="#60a5fa" />
+              <circle class="sw-led-4" cx="10" cy="0" r="2.1" fill="#2dd4bf" />
+              <text y="54" text-anchor="middle" fill="currentColor" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="13">3. Switch 8P</text>
+            </g>
+
+            <!-- Node 4A: Access Point Corporativo -->
+            <g class="svg-node" id="nodeAp" data-step="3" transform="translate(905, 44)">
+              <rect x="-38" y="-26" width="160" height="52" rx="14" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf" stroke-width="1.8" />
+              <path class="wifi-arc-1" d="M-20 4 a10 10 0 0 1 16 0" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round" />
+              <path class="wifi-arc-2" d="M-24 -1 a16 16 0 0 1 24 0" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round" />
+              <circle cx="-12" cy="9" r="2.3" fill="#2dd4bf" />
+              <text x="12" y="-3" fill="currentColor" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="13">4. Access Point</text>
+              <text x="12" y="13" fill="#2dd4bf" font-family="JetBrains Mono, monospace" font-size="10">Múltiplos SSIDs</text>
+            </g>
+
+            <!-- Node 4B: PC Caixa (Cabeado) -->
+            <g class="svg-node" id="nodeCaixa" data-step="2" transform="translate(905, 132)">
+              <rect x="-38" y="-26" width="160" height="52" rx="14" fill="rgba(229,72,77,0.12)" stroke="#e5484d" stroke-width="1.8" />
+              <rect x="-23" y="-9" width="20" height="14" rx="2" fill="none" stroke="#e5484d" stroke-width="1.8" />
+              <line x1="-17" y1="9" x2="-9" y2="9" stroke="#e5484d" stroke-width="1.8" />
+              <text x="12" y="-3" fill="currentColor" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="13">PC Caixa (PDV)</text>
+              <text x="12" y="13" fill="#e5484d" font-family="JetBrains Mono, monospace" font-size="10">Cabeado • Isolado</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 4 Equal Interactive Cards -->
+        <div class="topo-cards">
+          <article class="card topo-step reveal" style="--d:3" data-topo-card="0">
+            <div>
+              <span class="step-num">ETAPA 01</span>
+              <h3>Vivo Fibra</h3>
+              <p>Link de 600 Mbps na entrada (ONT em bridge).</p>
+            </div>
+            <div class="topo-benefit">Garante alta banda estável.</div>
+          </article>
+
+          <article class="card topo-step reveal" style="--d:4" data-topo-card="1">
+            <div>
+              <span class="step-num">ETAPA 02</span>
+              <h3>Roteador VLAN</h3>
+              <p>Firewall, roteamento e DHCP centralizado.</p>
+            </div>
+            <div class="topo-benefit">Segmenta e isola o tráfego.</div>
+          </article>
+
+          <article class="card topo-step reveal" style="--d:5" data-topo-card="2">
+            <div>
+              <span class="step-num">ETAPA 03</span>
+              <h3>Switch 8P Gerenciável</h3>
+              <p>Distribuição cabeada Cat6 (802.1Q) para PDV e AP.</p>
+            </div>
+            <div class="topo-benefit">Imunidade a ruídos e custo ideal.</div>
+          </article>
+
+          <article class="card topo-step reveal" style="--d:6" data-topo-card="3">
+            <div>
+              <span class="step-num">ETAPA 04</span>
+              <h3>Access Point</h3>
+              <p>Wi-Fi corporativo com redes separadas por perfil.</p>
+            </div>
+            <div class="topo-benefit">Suporta múltiplos SSIDs + VLANs.</div>
+          </article>
+        </div>
+
+        <div class="insight-strip reveal" style="--d:7">
+          <div class="insight-col">
+            <span class="insight-label crimson">● Objetivo</span>
+            <p class="insight-text">Ilustrar o fluxo físico da entrada de internet até os dispositivos finais.</p>
+          </div>
+          <div class="insight-col">
+            <span class="insight-label amber">✦ Por que essa topologia?</span>
+            <p class="insight-text">Cabos Cat6 blindados (F/UTP) reduzem interferências eletromagnéticas de motores, fornos e geladeiras.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 5 — SEGMENTAÇÃO LÓGICA (VLANS)
+         ================================================================ -->
+    <section class="slide" data-title="Plano de Sub-redes e Segurança" data-note="SUB-REDES, SERVIÇOS E SEGURANÇA: Dividimos em 4 VLANs no padrão /24 (até 254 IPs utilizáveis: 253 dispositivos + gateway): VLAN 10 Admin (caixa e sócios), VLAN 20 Equipe (celulares, impedindo propagação de malwares ao caixa), VLAN 30 CFTV (câmeras) e VLAN 40 Clientes (Client Isolation + limite QoS). Usamos DHCP centralizado, DNS, IP reservado para caixa/câmeras, firewall rígido, senhas fortes, WPA2/WPA3 e equipamentos atualizados." data-tip="Lembrete: são 4 VLANs no padrão /24 (não 3 com /27, /28, /25).">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div class="eyebrow reveal" style="--d:0">SEGMENTAÇÃO LÓGICA</div>
+          <h2 class="slide-title reveal" style="--d:1">Plano de Sub-redes e Segurança</h2>
+        </div>
+
+        <div class="vlan-table-wrap reveal" style="--d:2">
+          <table class="vlan-table">
+            <thead>
+              <tr>
+                <th>VLAN / Rede</th>
+                <th>Sub-rede</th>
+                <th>Dispositivos</th>
+                <th>Política de Segurança</th>
+                <th>Por que foi criada?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="vlan-name-cell">
+                    <span class="vlan-badge v10">VLAN 10</span>
+                    <span>Admin</span>
+                  </div>
+                </td>
+                <td><span class="subnet-code">192.168.10.0/24</span></td>
+                <td>PC Caixa e Sócios</td>
+                <td>Acesso restrito e firewall rígido</td>
+                <td>Protege dados financeiros</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="vlan-name-cell">
+                    <span class="vlan-badge v20">VLAN 20</span>
+                    <span>Equipe</span>
+                  </div>
+                </td>
+                <td><span class="subnet-code">192.168.20.0/24</span></td>
+                <td>6 a 7 celulares</td>
+                <td>Sem acesso à rede do caixa</td>
+                <td>Impede propagação de malwares ao caixa</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="vlan-name-cell">
+                    <span class="vlan-badge v30">VLAN 30</span>
+                    <span>CFTV</span>
+                  </div>
+                </td>
+                <td><span class="subnet-code">192.168.30.0/24</span></td>
+                <td>Câmeras Wi-Fi</td>
+                <td>Tráfego interno isolado</td>
+                <td>Evita invasão às imagens</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="vlan-name-cell">
+                    <span class="vlan-badge v40">VLAN 40</span>
+                    <span>Clientes</span>
+                  </div>
+                </td>
+                <td><span class="subnet-code">192.168.40.0/24</span></td>
+                <td>Visitantes</td>
+                <td>Client Isolation e limite de banda (QoS)</td>
+                <td>Preserva a banda do caixa</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="insight-strip reveal" style="--d:3">
+          <div class="insight-col">
+            <span class="insight-label crimson">● Objetivo</span>
+            <p class="insight-text">Dividir a infraestrutura física em 4 redes virtuais lógicas e independentes.</p>
+          </div>
+          <div class="insight-col">
+            <span class="insight-label emerald">✦ Por que o padrão /24?</span>
+            <p class="insight-text">Oferece até <strong>254 IPs utilizáveis</strong> (253 dispositivos + 1 gateway por VLAN), organizando os octetos e facilitando expansões futuras.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 6 — ORÇAMENTO E ENTREGAS
+         ================================================================ -->
+    <section class="slide" data-title="Orçamento e Entregas Pendentes" data-note="ORÇAMENTO E ENTREGAS: Chegamos a uma estimativa de R$ 1.850,00: Access Point Corporativo (R$ 720, 39% — maior foco pelo Wi-Fi), Roteador VLAN Gigabit (R$ 450), Switch 8P Gerenciável (R$ 380) e Cabeamento Cat6 e conectores (R$ 300), atendendo à pizzaria sem gastar além do necessário. E no checklist temos: Termo de Ciência, Projeto em PDF, Devolutiva por e-mail e Relatório Final até 21/12 na Plataforma A." data-tip="Clique nos equipamentos ou nos itens do checklist durante a fala para interagir ao vivo!">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div class="eyebrow reveal" style="--d:0">VIABILIDADE E CRONOGRAMA</div>
+          <h2 class="slide-title reveal" style="--d:1">Orçamento e Entregas Pendentes</h2>
+        </div>
+
+        <div class="budget-grid">
+          <article class="card reveal" style="--d:2">
+            <div class="budget-head-row">
+              <span class="insight-label amber">Orçamento Estimado</span>
+              <button type="button" class="budget-reset-btn" id="btnResetBudget">↺ Restaurar todos</button>
+            </div>
+
+            <div class="budget-body-split">
+              <div class="budget-list" id="budgetList">
+                <div class="budget-item" data-idx="0" data-price="720" data-color="#e5484d" data-desc="Maior fatia do investimento: garante múltiplos SSIDs e alta estabilidade Wi-Fi nos horários de pico." tabindex="0">
+                  <div class="budget-row">
+                    <span class="budget-left">
+                      <span class="budget-toggle-dot" style="background:#e5484d"></span>
+                      <span class="budget-name">Access Point Corporativo</span>
+                    </span>
+                    <span class="budget-val">R$ 720,00<span class="budget-pct" data-pct-label="0">39%</span></span>
+                  </div>
+                  <div class="budget-bar-track">
+                    <div class="budget-bar-fill" data-bar="0" style="--pct: 39%; background: linear-gradient(90deg, var(--crimson), var(--amber));"></div>
+                  </div>
+                </div>
+
+                <div class="budget-item" data-idx="1" data-price="450" data-color="#f5a623" data-desc="Cérebro da rede: gerencia firewall, DHCP centralizado, QoS e isolamento lógico das 4 VLANs." tabindex="0">
+                  <div class="budget-row">
+                    <span class="budget-left">
+                      <span class="budget-toggle-dot" style="background:#f5a623"></span>
+                      <span class="budget-name">Roteador VLAN Gigabit</span>
+                    </span>
+                    <span class="budget-val">R$ 450,00<span class="budget-pct" data-pct-label="1">24%</span></span>
+                  </div>
+                  <div class="budget-bar-track">
+                    <div class="budget-bar-fill" data-bar="1" style="--pct: 24%; background: var(--amber);"></div>
+                  </div>
+                </div>
+
+                <div class="budget-item" data-idx="2" data-price="380" data-color="#60a5fa" data-desc="Distribuição 802.1Q: conecta o PC Caixa via cabo isolado (VLAN 10) e alimenta o Access Point." tabindex="0">
+                  <div class="budget-row">
+                    <span class="budget-left">
+                      <span class="budget-toggle-dot" style="background:#60a5fa"></span>
+                      <span class="budget-name">Switch 8 Portas Gerenciável</span>
+                    </span>
+                    <span class="budget-val">R$ 380,00<span class="budget-pct" data-pct-label="2">21%</span></span>
+                  </div>
+                  <div class="budget-bar-track">
+                    <div class="budget-bar-fill" data-bar="2" style="--pct: 21%; background: var(--sky);"></div>
+                  </div>
+                </div>
+
+                <div class="budget-item" data-idx="3" data-price="300" data-color="#2dd4bf" data-desc="Infraestrutura física Cat6 blindada (F/UTP) resistente a interferências de motores e freezers." tabindex="0">
+                  <div class="budget-row">
+                    <span class="budget-left">
+                      <span class="budget-toggle-dot" style="background:#2dd4bf"></span>
+                      <span class="budget-name">Cabeamento Cat6 e Conectores</span>
+                    </span>
+                    <span class="budget-val">R$ 300,00<span class="budget-pct" data-pct-label="3">16%</span></span>
+                  </div>
+                  <div class="budget-bar-track">
+                    <div class="budget-bar-fill" data-bar="3" style="--pct: 16%; background: var(--emerald);"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Interactive SVG Donut Chart -->
+              <div class="donut-wrap">
+                <svg class="donut-svg" viewBox="0 0 140 140" role="img" aria-label="Distribuição proporcional do orçamento">
+                  <circle cx="70" cy="70" r="52" class="donut-track" />
+                  <circle cx="70" cy="70" r="52" class="donut-seg" data-slice="0" stroke="#e5484d" stroke-dasharray="127.4 326.7" stroke-dashoffset="0" />
+                  <circle cx="70" cy="70" r="52" class="donut-seg" data-slice="1" stroke="#f5a623" stroke-dasharray="78.4 326.7" stroke-dashoffset="-127.4" />
+                  <circle cx="70" cy="70" r="52" class="donut-seg" data-slice="2" stroke="#60a5fa" stroke-dasharray="68.6 326.7" stroke-dashoffset="-205.8" />
+                  <circle cx="70" cy="70" r="52" class="donut-seg" data-slice="3" stroke="#2dd4bf" stroke-dasharray="52.3 326.7" stroke-dashoffset="-274.4" />
+                  <text x="70" y="65" text-anchor="middle" class="donut-center-label" id="donutLabel">ATIVO</text>
+                  <text x="70" y="86" text-anchor="middle" class="donut-center-val" id="donutCenterVal">4 / 4</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="budget-detail-note" id="budgetDetailNote">
+              <span style="color:var(--amber)">✦</span>
+              <span>Passe o mouse para detalhar ou clique em um item para simular o orçamento ao vivo.</span>
+            </div>
+
+            <div class="budget-total-row">
+              <span class="budget-total-label">Total Estimado</span>
+              <span class="budget-total-value" id="totalBudgetVal">R$ 1.850,00</span>
+            </div>
+          </article>
+
+          <article class="card checklist-card reveal" id="checklistCard" style="--d:3">
+            <div>
+              <div class="checklist-head">
+                <span class="insight-label crimson">Checklist de Entrega</span>
+                <span class="checklist-progress-pill" id="checklistProgressPill">0 / 4 • 0%</span>
+              </div>
+              <div class="checklist-prog-track">
+                <div class="checklist-prog-fill" id="checklistProgFill"></div>
+              </div>
+              <div class="checklist-items" id="checklistItems">
+                <div class="check-row" role="checkbox" aria-checked="false" tabindex="0">
+                  <span class="check-box">✓</span>
+                  <div class="check-content">
+                    <span class="check-title">Termo de Ciência</span>
+                    <span class="check-sub">Assinado pelo proprietário</span>
+                  </div>
+                </div>
+                <div class="check-row" role="checkbox" aria-checked="false" tabindex="0">
+                  <span class="check-box">✓</span>
+                  <div class="check-content">
+                    <span class="check-title">Projeto de Rede</span>
+                    <span class="check-sub">Documento técnico em PDF</span>
+                  </div>
+                </div>
+                <div class="check-row" role="checkbox" aria-checked="false" tabindex="0">
+                  <span class="check-box">✓</span>
+                  <div class="check-content">
+                    <span class="check-title">Devolutiva</span>
+                    <span class="check-sub">Confirmação formal por e-mail</span>
+                  </div>
+                </div>
+                <div class="check-row" role="checkbox" aria-checked="false" tabindex="0">
+                  <span class="check-box">✓</span>
+                  <div class="check-content">
+                    <span class="check-title">Relatório Final</span>
+                    <span class="check-sub">Envio na Plataforma A</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="deadline-badge" id="deadlineBadge">
+              <span>📅 Prazo Final: Até 21/12 (Plataforma A)</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="insight-strip reveal" style="--d:4">
+          <div class="insight-col">
+            <span class="insight-label crimson">● Objetivo</span>
+            <p class="insight-text">Comprovar a viabilidade financeira do projeto e alinhar os prazos finais.</p>
+          </div>
+          <div class="insight-col">
+            <span class="insight-label amber">✦ Por que isso foi escolhido?</span>
+            <p class="insight-text">Prioriza o investimento no Access Point (maior demanda de conexões Wi-Fi) e formaliza todas as entregas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 7 — CONCLUSÃO E PROPÓSITO
+         ================================================================ -->
+    <section class="slide" data-title="Superando Limitações da Rede" data-note="CONCLUSÃO: No geral, nossa proposta organiza melhor a rede da pizzaria, separa o acesso dos clientes, equipe e câmeras do acesso do caixa e garante que o funcionamento não seja prejudicado nos picos. É uma infraestrutura prática e segura, com Cat6 pronta para expansão futura — transformando limitações técnicas em tranquilidade operacional para a Seven Point." data-tip="Dica de encerramento: Faça uma pausa de 2 segundos antes de ler a frase de impacto em destaque.">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div class="eyebrow reveal" style="--d:0">CONCLUSÃO E PROPÓSITO</div>
+          <h2 class="slide-title reveal" style="--d:1">Superando Limitações da Rede</h2>
+        </div>
+
+        <div class="compare-grid">
+          <article class="card card-before reveal" style="--d:2">
+            <span class="insight-label crimson" style="margin-bottom:14px">✕ Limitações Atuais</span>
+            <ul class="clean-list">
+              <li>
+                <span class="bullet-dot crimson"></span>
+                <span><strong>Tráfego misturado:</strong> Clientes na mesma rede do caixa</span>
+              </li>
+              <li>
+                <span class="bullet-dot crimson"></span>
+                <span><strong>Instabilidade:</strong> Lentidão nos horários de pico</span>
+              </li>
+              <li>
+                <span class="bullet-dot crimson"></span>
+                <span><strong>Sem controle:</strong> Falta de limite de banda por perfil</span>
+              </li>
+            </ul>
+          </article>
+
+          <div class="compare-arrow reveal" style="--d:3" aria-hidden="true">
+            <div class="compare-arrow-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </div>
+          </div>
+
+          <article class="card card-after reveal" style="--d:4">
+            <span class="insight-label emerald" style="margin-bottom:14px">✓ Como o Projeto Resolve</span>
+            <ul class="clean-list">
+              <li>
+                <span class="bullet-dot emerald"></span>
+                <span><strong>Estabilidade:</strong> VLANs e banda garantida via QoS</span>
+              </li>
+              <li>
+                <span class="bullet-dot emerald"></span>
+                <span><strong>Segurança:</strong> Isolamento lógico total do caixa (PDV)</span>
+              </li>
+              <li>
+                <span class="bullet-dot emerald"></span>
+                <span><strong>Expansão:</strong> Infraestrutura Cat6 pronta para crescer</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="impact-banner reveal" style="--d:5">
+          Transformamos limitações técnicas em tranquilidade operacional para a Seven Point.
+        </div>
+
+        <div class="insight-strip single reveal" style="--d:6">
+          <div class="insight-col">
+            <span class="insight-label crimson">● Objetivo</span>
+            <p class="insight-text">Conectar as limitações reais da operação às soluções técnicas propostas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Auto-play countdown hairline bar -->
+  <div class="autoplay-timer-bar" id="autoplayTimerBar"></div>
+
+  <!-- Presenter Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span>🎙 Guia de Apresentação</span>
+      <button type="button" class="dock-btn" id="btnCloseNotes" style="height:24px;min-width:24px;padding:0 6px" aria-label="Fechar guia">✕</button>
+    </div>
+    <p class="notes-body" id="notesBody"></p>
+    <p class="notes-tip" id="notesTip"></p>
+  </aside>
+
+  <!-- Overview Grid Modal -->
+  <div class="overlay-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="Visão geral dos slides">
+    <div class="overview-panel">
+      <div class="overview-header">
+        <h3>Visão Geral dos Slides</h3>
+        <button type="button" class="dock-btn" id="btnCloseOverview">✕ Fechar (Esc)</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <!-- Floating Bottom Control Dock -->
+  <nav class="control-dock" aria-label="Controles da apresentação">
+    <button type="button" class="dock-btn" id="btnPrev" title="Slide Anterior (←)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="dock-dots" id="dockDots" role="tablist" aria-label="Ir para o slide"></div>
+
+    <button type="button" class="dock-btn" id="btnNext" title="Próximo Slide (→ ou Espaço)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+
+    <span class="dock-divider"></span>
+
+    <button type="button" class="dock-btn" id="btnAutoplay" title="Alternar Apresentação Autônoma (P)">
+      <span id="autoplayIcon">▶</span>
+      <span class="dock-label" id="autoplayLabel">Autônomo</span>
+    </button>
+
+    <select class="speed-select" id="speedSelect" title="Tempo por slide no modo autônomo" aria-label="Velocidade do modo autônomo">
+      <option value="7000">7s</option>
+      <option value="12000" selected>12s</option>
+      <option value="18000">18s</option>
+    </select>
+
+    <span class="dock-divider"></span>
+
+    <button type="button" class="dock-btn" id="btnOverview" title="Visão Geral (G)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    </button>
+
+    <button type="button" class="dock-btn" id="btnNotes" title="Guia de Fala / Notas (N)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+    </button>
+
+    <button type="button" class="dock-btn" id="btnTheme" title="Alternar Tema Escuro / Claro (T)">
+      <span id="themeIcon">☀️</span>
+    </button>
+
+    <button type="button" class="dock-btn" id="btnFullscreen" title="Tela Cheia (F)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+    </button>
+
+    <button type="button" class="dock-btn" id="btnPrint" title="Imprimir ou Salvar como PDF">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    </button>
+  </nav>
+
+  <script>
+    (() => {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+
+      // DOM Refs
+      const progressFill = document.getElementById('progressFill');
+      const slideCounter = document.getElementById('slideCounter');
+      const dockDots = document.getElementById('dockDots');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnAutoplay = document.getElementById('btnAutoplay');
+      const autoplayIcon = document.getElementById('autoplayIcon');
+      const autoplayLabel = document.getElementById('autoplayLabel');
+      const autoplayIndicator = document.getElementById('autoplayIndicator');
+      const autoplayTimerBar = document.getElementById('autoplayTimerBar');
+      const speedSelect = document.getElementById('speedSelect');
+      const btnOverview = document.getElementById('btnOverview');
+      const overviewModal = document.getElementById('overviewModal');
+      const overviewGrid = document.getElementById('overviewGrid');
+      const btnCloseOverview = document.getElementById('btnCloseOverview');
+      const btnNotes = document.getElementById('btnNotes');
+      const notesDrawer = document.getElementById('notesDrawer');
+      const btnCloseNotes = document.getElementById('btnCloseNotes');
+      const notesBody = document.getElementById('notesBody');
+      const notesTip = document.getElementById('notesTip');
+      const btnTheme = document.getElementById('btnTheme');
+      const themeIcon = document.getElementById('themeIcon');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnPrint = document.getElementById('btnPrint');
+
+      // Auto-play State
+      let isAutoplay = false;
+      let autoplayDuration = parseInt(speedSelect.value, 10) || 12000;
+      let autoplayStart = 0;
+      let autoplayRAF = null;
+
+      // Build Dots & Overview Items
+      slides.forEach((slide, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dock-dot' + (idx === 0 ? ' active' : '');
+        dot.title = `${idx + 1}. ${slide.dataset.title || ''}`;
+        dot.setAttribute('aria-label', `Slide ${idx + 1}: ${slide.dataset.title || ''}`);
+        dot.addEventListener('click', () => goTo(idx));
+        dockDots.appendChild(dot);
+
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'overview-item' + (idx === 0 ? ' current' : '');
+        item.innerHTML = `
+          <div class="overview-num">SLIDE ${String(idx + 1).padStart(2, '0')}</div>
+          <div class="overview-title">${slide.dataset.title || ''}</div>
+          <div class="overview-desc">${(slide.dataset.note || '').slice(0, 86)}…</div>
+        `;
+        item.addEventListener('click', () => {
+          goTo(idx);
+          closeOverview();
+        });
+        overviewGrid.appendChild(item);
+      });
+
+      const dotEls = Array.from(dockDots.children);
+      const overviewItems = Array.from(overviewGrid.children);
+
+      // Animate numeric counters when entering slides 3 or 6
+      function animateCounters(slideEl) {
+        const countEl = slideEl.querySelector('[data-count]');
+        if (countEl) {
+          const target = parseInt(countEl.dataset.count, 10);
+          const duration = 850;
+          const start = performance.now();
+          function step(now) {
+            const p = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            countEl.textContent = Math.round(eased * target);
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        }
+
+        const budgetEl = slideEl.querySelector('#totalBudgetVal');
+        if (budgetEl) {
+          const target = typeof displayedTotal === 'number' ? displayedTotal : 1850;
+          const duration = 900;
+          const start = performance.now();
+          function step(now) {
+            const p = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const val = Math.round(eased * target);
+            budgetEl.textContent = `R$ ${val.toLocaleString('pt-BR')},00`;
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        }
+      }
+
+      function updateNotes() {
+        const active = slides[current];
+        notesBody.textContent = active.dataset.note || '';
+        notesTip.textContent = active.dataset.tip || '';
+      }
+
+      function goTo(index) {
+        const target = (index + total) % total;
+        if (target === current) return;
+
+        const direction = target > current ? 1 : -1;
+        const oldSlide = slides[current];
+        const newSlide = slides[target];
+
+        oldSlide.classList.remove('active');
+        if (direction > 0) {
+          oldSlide.classList.add('prev-out');
+          newSlide.classList.remove('prev-out');
+        } else {
+          oldSlide.classList.remove('prev-out');
+          newSlide.classList.add('prev-out');
+        }
+
+        // Force reflow for clean directional transition
+        void newSlide.offsetWidth;
+        newSlide.classList.remove('prev-out');
+        newSlide.classList.add('active');
+
+        current = target;
+        syncUI();
+        animateCounters(newSlide);
+
+        if (isAutoplay) {
+          autoplayStart = performance.now();
+        }
+      }
+
+      function syncUI() {
+        const num = String(current + 1).padStart(2, '0');
+        const tot = String(total).padStart(2, '0');
+        slideCounter.textContent = `${num} / ${tot}`;
+        progressFill.style.width = `${((current + 1) / total) * 100}%`;
+
+        dotEls.forEach((d, i) => d.classList.toggle('active', i === current));
+        overviewItems.forEach((o, i) => o.classList.toggle('current', i === current));
+        updateNotes();
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', `#slide-${current + 1}`);
+        }
+      }
+
+      // Check initial hash (#slide-N) without ghost transition from Slide 1
+      function applyInitialHash() {
+        const match = window.location.hash.match(/slide-(\d+)/i);
+        if (match) {
+          const idx = parseInt(match[1], 10) - 1;
+          if (idx >= 0 && idx < total && idx !== current) {
+            slides.forEach((s) => { s.style.transition = 'none'; });
+            slides[current].classList.remove('active');
+            slides[idx].classList.add('active');
+            current = idx;
+            void slides[idx].offsetWidth;
+            slides.forEach((s) => { s.style.transition = ''; });
+          }
+        }
+      }
+
+      // Autonomous Auto-play Loop
+      function tickAutoplay(now) {
+        if (!isAutoplay) return;
+        const elapsed = now - autoplayStart;
+        const pct = Math.min((elapsed / autoplayDuration) * 100, 100);
+        autoplayTimerBar.style.width = `${pct}%`;
+
+        if (elapsed >= autoplayDuration) {
+          goTo(current + 1);
+          autoplayStart = performance.now();
+        }
+        autoplayRAF = requestAnimationFrame(tickAutoplay);
+      }
+
+      function setAutoplay(state) {
+        isAutoplay = state;
+        btnAutoplay.classList.toggle('autoplay-on', state);
+        autoplayIndicator.classList.toggle('active', state);
+        autoplayTimerBar.classList.toggle('visible', state);
+        autoplayIcon.textContent = state ? '⏸' : '▶';
+        autoplayLabel.textContent = state ? 'Pausar' : 'Autônomo';
+
+        if (state) {
+          autoplayStart = performance.now();
+          autoplayRAF = requestAnimationFrame(tickAutoplay);
+        } else {
+          if (autoplayRAF) cancelAnimationFrame(autoplayRAF);
+          autoplayTimerBar.style.width = '0%';
+        }
+      }
+
+      btnAutoplay.addEventListener('click', () => setAutoplay(!isAutoplay));
+      speedSelect.addEventListener('change', () => {
+        autoplayDuration = parseInt(speedSelect.value, 10);
+        if (isAutoplay) autoplayStart = performance.now();
+      });
+
+      btnPrev.addEventListener('click', () => goTo(current - 1));
+      btnNext.addEventListener('click', () => goTo(current + 1));
+
+      // Overview Modal
+      function openOverview() { overviewModal.classList.add('open'); }
+      function closeOverview() { overviewModal.classList.remove('open'); }
+      btnOverview.addEventListener('click', () => {
+        overviewModal.classList.contains('open') ? closeOverview() : openOverview();
+      });
+      btnCloseOverview.addEventListener('click', closeOverview);
+      overviewModal.addEventListener('click', (e) => {
+        if (e.target === overviewModal) closeOverview();
+      });
+
+      // Presenter Notes
+      function toggleNotes() {
+        const open = notesDrawer.classList.toggle('open');
+        btnNotes.classList.toggle('active', open);
+      }
+      btnNotes.addEventListener('click', toggleNotes);
+      btnCloseNotes.addEventListener('click', () => {
+        notesDrawer.classList.remove('open');
+        btnNotes.classList.remove('active');
+      });
+
+      // Theme Toggle
+      function toggleTheme() {
+        const html = document.documentElement;
+        const isDark = html.getAttribute('data-theme') === 'dark';
+        html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        themeIcon.textContent = isDark ? '🌙' : '☀️';
+      }
+      btnTheme.addEventListener('click', toggleTheme);
+
+      // Fullscreen & Print
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      });
+
+      btnPrint.addEventListener('click', () => {
+        const prevAuto = isAutoplay;
+        if (prevAuto) setAutoplay(false);
+        window.print();
+      });
+
+      // ================================================================
+      // SLIDE 4 — INTERACTIVE VLAN TRAFFIC SIMULATOR & NODE HIGHLIGHT
+      // ================================================================
+      const topoCards = document.querySelectorAll('[data-topo-card]');
+      const svgNodes = document.querySelectorAll('.svg-node[data-step]');
+      const topoFilterBtns = document.querySelectorAll('.topo-filter-btn');
+      const topoLiveText = document.getElementById('topoLiveText');
+      const topoLiveDot = document.getElementById('topoLiveDot');
+      const packetOrbs = document.querySelectorAll('.packet-orb');
+      const flowLink1 = document.getElementById('flowLink1');
+      const flowLink2 = document.getElementById('flowLink2');
+      const flowBranchAp = document.getElementById('flowBranchAp');
+      const flowBranchCaixa = document.getElementById('flowBranchCaixa');
+      const baseBranchAp = document.getElementById('baseBranchAp');
+      const baseBranchCaixa = document.getElementById('baseBranchCaixa');
+      const nodeAp = document.getElementById('nodeAp');
+      const nodeCaixa = document.getElementById('nodeCaixa');
+      const labelAp = document.getElementById('labelAp');
+      const labelCaixa = document.getElementById('labelCaixa');
+
+      const vlanMeta = {
+        all: {
+          color: '#2dd4bf',
+          text: '4 VLANs segmentadas trafegando em tempo real',
+          branch: 'both'
+        },
+        10: {
+          color: '#e5484d',
+          text: 'VLAN 10 (Admin): Tráfego cabeado e isolado direto para o PC Caixa',
+          branch: 'caixa'
+        },
+        20: {
+          color: '#f5a623',
+          text: 'VLAN 20 (Equipe): Celulares via Access Point sem acesso ao Caixa',
+          branch: 'ap'
+        },
+        30: {
+          color: '#60a5fa',
+          text: 'VLAN 30 (CFTV): Câmeras Wi-Fi em canal lógico isolado de visitantes',
+          branch: 'ap'
+        },
+        40: {
+          color: '#2dd4bf',
+          text: 'VLAN 40 (Clientes): Visitantes com Client Isolation e limite QoS',
+          branch: 'ap'
+        }
+      };
+
+      function applyVlanFilter(vlan) {
+        const meta = vlanMeta[vlan] || vlanMeta.all;
+        topoFilterBtns.forEach((b) => b.classList.toggle('active', b.dataset.vlan === vlan));
+        topoLiveText.textContent = meta.text;
+        topoLiveDot.style.background = meta.color;
+        topoLiveDot.style.boxShadow = `0 0 9px ${meta.color}`;
+
+        packetOrbs.forEach((orb) => {
+          const match = vlan === 'all' || orb.dataset.pvlan === vlan;
+          orb.style.opacity = match ? '1' : '0.06';
+        });
+
+        const dimAp = meta.branch === 'caixa';
+        const dimCaixa = meta.branch === 'ap';
+
+        [flowBranchAp, baseBranchAp, nodeAp, labelAp].forEach((el) => el?.classList.toggle('topo-dimmed', dimAp));
+        [flowBranchCaixa, baseBranchCaixa, nodeCaixa, labelCaixa].forEach((el) => el?.classList.toggle('topo-dimmed', dimCaixa));
+
+        if (vlan === 'all') {
+          flowLink1?.setAttribute('stroke', '#e5484d');
+          flowLink2?.setAttribute('stroke', '#f5a623');
+          flowBranchAp?.setAttribute('stroke', '#2dd4bf');
+          flowBranchCaixa?.setAttribute('stroke', '#e5484d');
+        } else {
+          flowLink1?.setAttribute('stroke', meta.color);
+          flowLink2?.setAttribute('stroke', meta.color);
+          if (meta.branch === 'ap') flowBranchAp?.setAttribute('stroke', meta.color);
+          if (meta.branch === 'caixa') flowBranchCaixa?.setAttribute('stroke', meta.color);
+        }
+      }
+
+      topoFilterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => applyVlanFilter(btn.dataset.vlan));
+      });
+
+      function highlightTopoStep(stepIdx) {
+        const targetCard = document.querySelector(`[data-topo-card="${stepIdx}"]`);
+        const wasActive = targetCard && targetCard.classList.contains('highlighted');
+        topoCards.forEach((c) => c.classList.remove('highlighted'));
+        svgNodes.forEach((n) => n.classList.remove('highlighted'));
+        if (!wasActive && targetCard) {
+          targetCard.classList.add('highlighted');
+          document.querySelectorAll(`.svg-node[data-step="${stepIdx}"]`).forEach((n) => n.classList.add('highlighted'));
+        }
+      }
+      topoCards.forEach((card) => {
+        card.addEventListener('click', () => highlightTopoStep(card.dataset.topoCard));
+      });
+      svgNodes.forEach((node) => {
+        node.addEventListener('click', () => highlightTopoStep(node.dataset.step));
+      });
+
+      // ================================================================
+      // SLIDE 6 — LIVE BUDGET SIMULATOR + SVG DONUT + CHECKLIST PROGRESS
+      // ================================================================
+      const budgetItems = Array.from(document.querySelectorAll('.budget-item'));
+      const donutSlices = Array.from(document.querySelectorAll('.donut-seg'));
+      const totalBudgetVal = document.getElementById('totalBudgetVal');
+      const donutCenterVal = document.getElementById('donutCenterVal');
+      const donutLabel = document.getElementById('donutLabel');
+      const budgetDetailNote = document.getElementById('budgetDetailNote');
+      const btnResetBudget = document.getElementById('btnResetBudget');
+      const DONUT_CIRC = 2 * Math.PI * 52; // ~326.73
+      let displayedTotal = 1850;
+      const defaultBudgetHint = '<span style="color:var(--amber)">✦</span><span>Passe o mouse para detalhar ou clique em um item para simular o orçamento ao vivo.</span>';
+
+      function animateTotalValue(from, to) {
+        const dur = 420;
+        const start = performance.now();
+        totalBudgetVal.classList.add('pop');
+        setTimeout(() => totalBudgetVal.classList.remove('pop'), 240);
+        function step(now) {
+          const p = Math.min((now - start) / dur, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const cur = Math.round(from + (to - from) * eased);
+          totalBudgetVal.textContent = `R$ ${cur.toLocaleString('pt-BR')},00`;
+          if (p < 1) requestAnimationFrame(step);
+          else displayedTotal = to;
+        }
+        requestAnimationFrame(step);
+      }
+
+      function recalcBudget(animate = true) {
+        const activeItems = budgetItems.filter((el) => !el.classList.contains('excluded'));
+        const newTotal = activeItems.reduce((sum, el) => sum + Number(el.dataset.price), 0);
+        const anyExcluded = activeItems.length < budgetItems.length;
+        btnResetBudget.classList.toggle('visible', anyExcluded);
+        donutLabel.textContent = anyExcluded ? 'SIMULAÇÃO' : 'ATIVOS';
+        donutCenterVal.textContent = `${activeItems.length} / ${budgetItems.length}`;
+
+        let offset = 0;
+        budgetItems.forEach((el, idx) => {
+          const excluded = el.classList.contains('excluded');
+          const price = excluded ? 0 : Number(el.dataset.price);
+          const ratio = newTotal > 0 ? price / newTotal : 0;
+          const pctInt = Math.round(ratio * 100);
+
+          const pctEl = el.querySelector(`[data-pct-label="${idx}"]`);
+          const barEl = el.querySelector(`[data-bar="${idx}"]`);
+          if (pctEl) pctEl.textContent = `${pctInt}%`;
+          if (barEl) barEl.style.setProperty('--pct', `${pctInt}%`);
+
+          const slice = donutSlices[idx];
+          if (slice) {
+            const len = ratio * DONUT_CIRC;
+            slice.setAttribute('stroke-dasharray', `${len.toFixed(2)} ${DONUT_CIRC.toFixed(2)}`);
+            slice.setAttribute('stroke-dashoffset', `${(-offset).toFixed(2)}`);
+            slice.style.opacity = excluded ? '0' : '1';
+            offset += len;
+          }
+        });
+
+        if (animate) {
+          animateTotalValue(displayedTotal, newTotal);
+        } else {
+          displayedTotal = newTotal;
+          totalBudgetVal.textContent = `R$ ${newTotal.toLocaleString('pt-BR')},00`;
+        }
+      }
+
+      function focusBudgetItem(idx) {
+        budgetItems.forEach((el, i) => el.classList.toggle('focused', i === idx));
+        donutSlices.forEach((s, i) => s.classList.toggle('active-slice', i === idx));
+        if (idx !== null && budgetItems[idx]) {
+          const item = budgetItems[idx];
+          const color = item.dataset.color || 'var(--amber)';
+          budgetDetailNote.innerHTML = `<span style="color:${color}">●</span><span><strong>${item.querySelector('.budget-name').textContent}:</strong> ${item.dataset.desc}</span>`;
+        } else {
+          budgetDetailNote.innerHTML = defaultBudgetHint;
+        }
+      }
+
+      budgetItems.forEach((item, idx) => {
+        item.addEventListener('mouseenter', () => focusBudgetItem(idx));
+        item.addEventListener('mouseleave', () => focusBudgetItem(null));
+        const toggleItem = () => {
+          item.classList.toggle('excluded');
+          recalcBudget(true);
+        };
+        item.addEventListener('click', toggleItem);
+        item.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleItem();
+          }
+        });
+      });
+
+      donutSlices.forEach((slice, idx) => {
+        slice.addEventListener('mouseenter', () => focusBudgetItem(idx));
+        slice.addEventListener('mouseleave', () => focusBudgetItem(null));
+        slice.addEventListener('click', () => {
+          budgetItems[idx]?.classList.toggle('excluded');
+          recalcBudget(true);
+        });
+      });
+
+      btnResetBudget?.addEventListener('click', () => {
+        budgetItems.forEach((el) => el.classList.remove('excluded'));
+        recalcBudget(true);
+        focusBudgetItem(null);
+      });
+
+      // Interactive Checklist with Live Progress Bar (Slide 6)
+      const checkRows = Array.from(document.querySelectorAll('.check-row'));
+      const checklistCard = document.getElementById('checklistCard');
+      const checklistProgressPill = document.getElementById('checklistProgressPill');
+      const checklistProgFill = document.getElementById('checklistProgFill');
+      const deadlineBadge = document.getElementById('deadlineBadge');
+
+      function updateChecklistProgress() {
+        const doneCount = checkRows.filter((r) => r.classList.contains('checked')).length;
+        const pct = Math.round((doneCount / checkRows.length) * 100);
+        checklistProgressPill.textContent = `${doneCount} / ${checkRows.length} • ${pct}%`;
+        checklistProgFill.style.width = `${pct}%`;
+        const allDone = doneCount === checkRows.length;
+        checklistCard.classList.toggle('all-done', allDone);
+        deadlineBadge.innerHTML = allDone
+          ? '<span>🎉 Todas as entregas prontas para a Plataforma A!</span>'
+          : '<span>📅 Prazo Final: Até 21/12 (Plataforma A)</span>';
+      }
+
+      checkRows.forEach((row) => {
+        const toggle = () => {
+          const checked = row.classList.toggle('checked');
+          row.setAttribute('aria-checked', String(checked));
+          updateChecklistProgress();
+        };
+        row.addEventListener('click', toggle);
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggle();
+          }
+        });
+      });
+
+      // Keyboard Controls
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+
+        if (e.key === 'Escape') {
+          closeOverview();
+          notesDrawer.classList.remove('open');
+          btnNotes.classList.remove('active');
+          return;
+        }
+        if (overviewModal.classList.contains('open')) return;
+
+        switch (e.key) {
+          case 'ArrowRight':
+          case 'PageDown':
+          case ' ':
+            e.preventDefault();
+            goTo(current + 1);
+            break;
+          case 'ArrowLeft':
+          case 'PageUp':
+            e.preventDefault();
+            goTo(current - 1);
+            break;
+          case 'p':
+          case 'P':
+            setAutoplay(!isAutoplay);
+            break;
+          case 'g':
+          case 'G':
+            openOverview();
+            break;
+          case 'n':
+          case 'N':
+            toggleNotes();
+            break;
+          case 't':
+          case 'T':
+            toggleTheme();
+            break;
+          case 'f':
+          case 'F':
+            btnFullscreen.click();
+            break;
+          default:
+            if (e.key >= '1' && e.key <= String(total)) {
+              goTo(parseInt(e.key, 10) - 1);
+            }
+        }
+      });
+
+      // Touch Swipe Support
+      let touchStartX = 0;
+      document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 48) {
+          goTo(dx < 0 ? current + 1 : current - 1);
+        }
+      }, { passive: true });
+
+      // Subtle Animated Network Particles Background
+      const canvas = document.getElementById('networkCanvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0, nodes = [];
+
+      function resizeCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const count = Math.min(Math.floor((width * height) / 28000), 46);
+        nodes = Array.from({ length: count }, (_, i) => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          r: Math.random() * 1.8 + 1.1,
+          color: i % 4 === 0 ? '#e5484d' : i % 4 === 1 ? '#f5a623' : i % 4 === 2 ? '#2dd4bf' : '#60a5fa'
+        }));
+      }
+
+      function drawNetwork() {
+        ctx.clearRect(0, 0, width, height);
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const lineAlpha = isLight ? 0.08 : 0.11;
+
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x < 0 || a.x > width) a.vx *= -1;
+          if (a.y < 0 || a.y > height) a.vy *= -1;
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < 155) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(245, 166, 35, ${(1 - dist / 155) * lineAlpha})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fillStyle = a.color;
+          ctx.globalAlpha = isLight ? 0.45 : 0.65;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(drawNetwork);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      applyInitialHash();
+      resizeCanvas();
+      drawNetwork();
+      syncUI();
+      animateCounters(slides[current]);
+    })();
+  </script>
+</body>
+</html>
